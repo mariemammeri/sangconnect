@@ -1,0 +1,51 @@
+TP 8/
+1. Pourquoi une API doit-elle être documentée ?
+
+Réponse : Une API doit être documentée pour permettre aux développeurs de comprendre son fonctionnement, ses endpoints, ses paramètres, ses requêtes, ses réponses et ses erreurs.
+2. Quelle est la différence entre Swagger et OpenAPI ?
+- OpenAPI : une spécification standard qui décrit une API REST.
+- Swagger : un ensemble d'outils permettant de créer, visualiser et exploiter cette documentation.
+3. Quel est le rôle de Swagger UI ?
+Swagger UI permet d'afficher la documentation sous forme d'une interface web interactive et de tester les endpoints directement.
+4. Quelles informations doit-on retrouver dans la documentation d'un endpoint ?
+- Méthode HTTP : GET, POST, PUT, DELETE.
+- URL de l'endpoint.
+- Description.
+- Paramètres.
+- Corps de la requête.
+- Réponses HTTP.
+- Authentification nécessaire ou non.
+5. Quel est l'intérêt de tester une API directement depuis sa documentation ?
+
+On peut envoyer des requêtes et vérifier les réponses sans devoir utiliser un outil externe comme Postman.
+Question 8 — Créer un schéma spécifique à la création
+Pourquoi distinguer Donneur et CreateDonneur ?
+
+Parce que l'identifiant est normalement généré automatiquement par la base de données. Le client ne doit donc pas l'envoyer lors de la création.
+3. Question de réflexion
+Que se passe-t-il si un développeur modifie une route Express sans mettre à jour sa documentation Swagger ?
+
+Réponse :
+
+La documentation Swagger devient obsolète et ne correspond plus au fonctionnement réel de l'API. Les développeurs et les utilisateurs risquent d'envoyer des requêtes incorrectes ou de mal comprendre les réponses.
+
+
+
+Installation des dépendances de test :
+Installation de vitest, supertest et @vitest/coverage-v8 en devDependencies avec npm install --save-dev, et ajout des scripts test, test:run et test:coverage dans package.json.
+Configuration de Vitest et de l'arborescence :
+Création de vitest.config.js (environnement node, fileParallelism: false pour éviter les conflits sur la base de données) et organisation des dossiers tests/unit/, tests/integration/ et tests/helpers/.
+Séparation de src/app.js et src/server.js :
+Déplacement de la configuration Express et des routes dans src/app.js (exporté sans listen()), tandis que src/server.js démarre uniquement le serveur HTTP. Cela permet à Supertest de tester les routes sans ouvrir le port 3000.
+Mise en place d'une base de données dédiée aux tests :
+Création de la base MySQL sangconnect_test, configuration du fichier .env.test et application du schéma Prisma avec prisma migrate deploy pour isoler les tests de la base de développement.
+Nettoyage automatique entre les tests :
+Création de tests/helpers/database.js contenant la fonction cleanDatabase(), appelée dans un hook beforeEach() avant chaque test (et prisma.$disconnect() dans afterAll()).
+Écriture des tests unitaires :
+Création de la fonction isAdult(age) dans src/utils/age.js et validation de ses cas limites (18, > 18, < 18) dans tests/unit/age.test.js.
+Écriture des tests d'intégration (HTTP, Zod, JWT, Rôles) :
+donors.test.js : vérification de GET /api/donors (200), création valide (201), rejet Zod sur données invalides (400) et ressource inexistante (404).
+tokens.js et auth.test.js : vérification de GET /api/users/me sans token (401), avec un faux token (401) et avec un token JWT valide (200).
+admin.test.js : vérification des permissions sur GET /api/admin/users (refus 403 pour AGENT_CENTRE, accès 200 pour ADMIN).
+Exécution et mesure de la couverture :
+Lancement de npm run test:run (4 fichiers, 12 tests réussis) puis de npm run test:coverage pour générer le rapport de couverture (lignes, fonctions et branches exécutées).
